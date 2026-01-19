@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kelas SENINE - Sistem Manajemen Kelas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        :root {
+            --primary-color: #ff6b35;
+            --primary-dark: #e55a2b;
+            --primary-light: #ff8b5c;
+            --secondary-color: #ff9e4d;
+            --accent-color: #ffb347;
+            --danger-color: #ff4757;
+            --success-color: #2ed573;
+            --warning-color: #ffa502;
+            --light-color: #f8f9fa;
+            --dark-color: #2d3436;
+            --gray-color: #a4b0be;
+            --card-bg: #ffffff;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            --border-radius: 16px;
+            --header-height: 60px;
+            --bottom-nav-height: 70px;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: var(--bottom-nav-height);
+        }
+
+        /* Mobile-friendly container */
+        .container {
+            width: 100%;
+            padding: 0 16px;
+            max-width: 768px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            height: var(--header-height);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .logo-img {
+            width: 36px;
+            height: 36px;
+            background-color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--primary-color);
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Bottom Navigation (Mobile App Style) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--bottom-nav-height);
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+            z-index: 1000;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            height: 100%;
+            text-decoration: none;
+            color: var(--gray-color);
+            transition: all 0.3s ease;
+            padding: 8px 0;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-top: var(--header-height);
+            padding: 16px;
+            padding-bottom: calc(var(--bottom-nav-height) + 16px);
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        /* Page Title */
+        .page-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .page-title i {
+            background-color: var(--primary-light);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        .page-title h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-header i {
+            color: var(--primary-color);
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 14px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            box-shadow: 0 4px 12px rgba(46, 213, 115, 0.2);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            box-shadow: 0 4px 12px rgba(255, 71, 87, 0.2);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: none;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            background-color: white;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        /* Auth Pages */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffede1, #ffe4d4);
+        }
+
+        .auth-box {
+            background-color: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            padding: 30px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .auth-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            color: var(--gray-color);
+            font-size: 14px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 24px;
+            border-radius: 12px;
+            background-color: #f8f9fa;
+            padding: 4px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #777;
+            transition: all 0.3s;
+            border-radius: 10px;
+        }
+
+        .auth-tab.active {
+            background-color: white;
+            color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        /* Message Styles */
+        .message {
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .message.success {
+            background-color: rgba(46, 213, 115, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(46, 213, 115, 0.2);
+            display: block;
+        }
+
+        .message.error {
+            background-color: rgba(255, 71, 87, 0.1);
+            color: var(--danger-color);
+            border: 1px solid rgba(255, 71, 87, 0.2);
+            display: block;
+        }
+
+        .message.info {
+            background-color: rgba(255, 107, 53, 0.1);
+            color: var(--primary-color);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            display: block;
+        }
+
+        /* Dashboard Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 16px;
+            border-radius: var(--border-radius);
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* Profile Styles */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            border-radius: var(--border-radius);
+            color: white;
+        }
+
+        .profile-avatar {
+            width: 70px;
+            height: 70px;
+            background-color: white;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            color: var(--primary-color);
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .profile-info h3 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .profile-info p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .profile-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* Schedule Table */
+        .schedule-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .schedule-table th {
+            background-color: #f8f9fa;
+            padding: 14px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark-color);
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .schedule-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #f1f2f6;
+        }
+
+        .schedule-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .subject-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background-color: rgba(255, 107, 53, 0.1);
+            color: var(--primary-color);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .gallery-item {
+            border-radius: 12px;
+            overflow: hidden;
+            height: 160px;
+            background-color: #f8f9fa;
+            position: relative;
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-image {
+            transform: scale(1.05);
+        }
+
+        .gallery-title {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            color: white;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Members List */
+        .members-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .member-card {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .member-card:hover {
+            background-color: #f1f2f6;
+        }
+
+        .member-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 16px;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .member-info p {
+            font-size: 13px;
+            color: var(--gray-color);
+        }
+
+        .member-role {
+            display: inline-block;
+            padding: 4px 10px;
+            background-color: rgba(255, 107, 53, 0.1);
+            color: var(--primary-color);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background-color: white;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #f1f2f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--gray-color);
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .modal-close:hover {
+            background-color: #f8f9fa;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .mb-1 { margin-bottom: 8px; }
+        .mb-2 { margin-bottom: 16px; }
+        .mb-3 { margin-bottom: 24px; }
+        .mt-1 { margin-top: 8px; }
+        .mt-2 { margin-top: 16px; }
+        .mt-3 { margin-top: 24px; }
+
+        /* Responsive Adjustments */
+        @media (min-width: 768px) {
+            .gallery-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .bottom-nav {
+                max-width: 768px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-radius: 24px 24px 0 0;
+                overflow: hidden;
+                box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-title h2 {
+                font-size: 20px;
+            }
+            
+            .card {
+                padding: 16px;
+            }
+            
+            .auth-box {
+                padding: 24px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo" id="logo">
+                <div class="logo-img">S</div>
+                <div class="logo-text">
+                    <h1>Kelas SENINE</h1>
+                    <p>XI IPA - Manajemen Kelas</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-small btn-outline" id="loginBtnHeader">Login</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div id="mainContent" class="main-content">
+        <!-- Home Page (Default) -->
+        <div id="homePage" class="page-content">
+            <div class="page-title">
+                <i class="fas fa-home"></i>
+                <h2>Dashboard</h2>
+            </div>
+            
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <div class="value" id="totalMembers">36</div>
+                    <div class="label">Anggota</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-calendar-check"></i>
+                    <div class="value" id="todaySchedule">5</div>
+                    <div class="label">Jadwal Hari Ini</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-image"></i>
+                    <div class="value" id="galleryCount">12</div>
+                    <div class="label">Foto Kegiatan</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-trophy"></i>
+                    <div class="value" id="achievements">3</div>
+                    <div class="label">Prestasi</div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-bolt"></i>
+                    <h3>Akses Cepat</h3>
+                </div>
+                <div class="quick-actions">
+                    <button class="btn mb-1" data-page="schedule"><i class="fas fa-calendar-alt"></i> Lihat Jadwal</button>
+                    <button class="btn btn-outline mb-1" data-page="members"><i class="fas fa-user-friends"></i> Anggota Kelas</button>
+                    <button class="btn btn-outline" data-page="gallery"><i class="fas fa-camera"></i> Galeri Kegiatan</button>
+                </div>
+            </div>
+            
+            <!-- Recent Announcements -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-bullhorn"></i>
+                    <h3>Pengumuman Terbaru</h3>
+                </div>
+                <div class="announcement-list">
+                    <div class="announcement-item">
+                        <div class="announcement-title">Ujian Tengah Semester</div>
+                        <div class="announcement-date">24 Maret 2025</div>
+                        <div class="announcement-content">Ujian tengah semester akan dilaksanakan pada tanggal 7-11 April 2025. Silakan persiapkan diri dengan baik.</div>
+                    </div>
+                    <div class="announcement-item">
+                        <div class="announcement-title">Studi Lapangan Biologi</div>
+                        <div class="announcement-date">20 Maret 2025</div>
+                        <div class="announcement-content">Studi lapangan ke Kebun Raya akan dilaksanakan pada Jumat, 28 Maret 2025. Daftarkan diri ke koordinator.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Page -->
+        <div id="profilePage" class="page-content" style="display: none;">
+            <div class="page-title">
+                <i class="fas fa-user-circle"></i>
+                <h2>Profil Saya</h2>
+            </div>
+            
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar">S</div>
+                <div class="profile-info">
+                    <h3 id="profileName">-</h3>
+                    <p id="profileEmail">-</p>
+                    <div class="profile-badge" id="profileBadge">Belum Login</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-edit"></i>
+                    <h3>Lengkapi Biodata</h3>
+                </div>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label class="form-label" for="profileFullName">Nama Lengkap</label>
+                        <input type="text" id="profileFullName" class="form-control" placeholder="Masukkan nama lengkap" required>
+                    </div>
+                    
+                    <div class="form-row" style="display: flex; gap: 12px; margin-bottom: 16px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label" for="profileBirthplace">Tempat Lahir</label>
+                            <input type="text" id="profileBirthplace" class="form-control" placeholder="Tempat lahir" required>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label" for="profileBirthdate">Tanggal Lahir</label>
+                            <input type="date" id="profileBirthdate" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="profileEmail">Email</label>
+                        <input type="email" id="profileEmailInput" class="form-control" placeholder="Masukkan email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Verifikasi Email</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="verificationCode" class="form-control" placeholder="Kode verifikasi" style="flex: 1;">
+                            <button type="button" class="btn btn-small" id="sendVerificationBtn">Kirim</button>
+                        </div>
+                        <small style="color: var(--gray-color); font-size: 12px; display: block; margin-top: 4px;">Kode akan dikirim ke email Anda</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">Simpan Perubahan</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Schedule Page -->
+        <div id="schedulePage" class="page-content" style="display: none;">
+            <div class="page-title">
+                <i class="fas fa-calendar-alt"></i>
+                <h2>Jadwal Pelajaran</h2>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-table"></i>
+                    <h3>Jadwal Kelas XI IPA</h3>
+                </div>
+                <div class="schedule-container">
+                    <table class="schedule-table">
+                        <thead>
+                            <tr>
+                                <th>Hari</th>
+                                <th>Jam 1</th>
+                                <th>Jam 2</th>
+                                <th>Jam 3</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTable">
+                            <!-- Schedule will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Gallery Page -->
+        <div id="galleryPage" class="page-content" style="display: none;">
+            <div class="page-title">
+                <i class="fas fa-images"></i>
+                <h2>Galeri Kelas</h2>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-camera"></i>
+                    <h3>Foto Kegiatan</h3>
+                </div>
+                <div class="gallery-grid" id="galleryGrid">
+                    <!-- Gallery items will be loaded here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Members Page -->
+        <div id="membersPage" class="page-content" style="display: none;">
+            <div class="page-title">
+                <i class="fas fa-users"></i>
+                <h2>Anggota Kelas</h2>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-list"></i>
+                    <h3>Daftar Anggota</h3>
+                </div>
+                <div class="members-list" id="membersList">
+                    <!-- Members will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" data-page="home">
+            <i class="fas fa-home"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="#" class="nav-item" data-page="profile">
+            <i class="fas fa-user"></i>
+            <span>Profil</span>
+        </a>
+        <a href="#" class="nav-item" data-page="schedule">
+            <i class="fas fa-calendar"></i>
+            <span>Jadwal</span>
+        </a>
+        <a href="#" class="nav-item" data-page="gallery">
+            <i class="fas fa-images"></i>
+            <span>Galeri</span>
+        </a>
+        <a href="#" class="nav-item" data-page="members">
+            <i class="fas fa-users"></i>
+            <span>Anggota</span>
+        </a>
+    </nav>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Masuk ke Akun</div>
+                <button class="modal-close" id="closeAuthModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" id="loginTab">Login</div>
+                    <div class="auth-tab" id="registerTab">Register</div>
+                </div>
+                
+                <!-- Login Form -->
+                <form class="auth-form active" id="loginForm">
+                    <div class="message" id="loginMessage"></div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="email@contoh.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">Login</button>
+                </form>
+                
+                <!-- Register Form -->
+                <form class="auth-form" id="registerForm">
+                    <div class="message" id="registerMessage"></div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="registerFullName">Nama Lengkap</label>
+                        <input type="text" id="registerFullName" class="form-control" placeholder="Nama lengkap" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="registerAbsen">Nomor Absen</label>
+                        <input type="number" id="registerAbsen" class="form-control" placeholder="No. absen" min="1" max="40" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" class="form-control" placeholder="email@contoh.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" class="form-control" placeholder="Minimal 6 karakter" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="registerConfirmPassword">Konfirmasi Password</label>
+                        <input type="password" id="registerConfirmPassword" class="form-control" placeholder="Ulangi password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">Daftar Sekarang</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div class="modal-overlay" id="aboutModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Tentang Kelas SENINE</div>
+                <button class="modal-close" id="closeAboutModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 24px;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: white; font-size: 32px; font-weight: bold;">S</div>
+                    <div style="font-size: 24px; font-weight: 700; color: var(--dark-color); margin-bottom: 8px;">SENINE</div>
+                    <div style="color: var(--gray-color);">Kelas XI-9 | SMAN 1 Maju Jaya</div>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px;">Visi Kelas</div>
+                    <p style="color: var(--dark-color);">"Menjadi kelas unggulan yang berprestasi dalam akademik, berkarakter mulia, dan peduli lingkungan."</p>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px;">Misi Kelas</div>
+                    <ul style="color: var(--dark-color); padding-left: 20px;">
+                        <li style="margin-bottom: 6px;">Mencapai nilai akademik di atas rata-rata sekolah</li>
+                        <li style="margin-bottom: 6px;">Mengikuti kompetisi sains tingkat regional dan nasional</li>
+                        <li style="margin-bottom: 6px;">Melaksanakan kegiatan sosial dan lingkungan secara rutin</li>
+                        <li>Membangun karakter siswa yang disiplin dan bertanggung jawab</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <div style="font-weight: 600; color: var(--primary-color); margin-bottom: 8px;">Prestasi Terkini</div>
+                    <p style="color: var(--dark-color);">Juara 1 Olimpiade Sains Nasional Tingkat Kabupaten 2024 • Juara 2 Lomba Debat Bahasa Inggris 2024</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage simulation
+        let users = JSON.parse(localStorage.getItem('senine_users')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('senine_currentUser')) || null;
+        let verificationCodes = JSON.parse(localStorage.getItem('senine_verificationCodes')) || {};
+        
+        // Sample data
+        let galleryItems = [
+            {id: 1, title: "Praktikum Kimia", color: "#ff6b35"},
+            {id: 2, title: "Studi Lapangan", color: "#ff9e4d"},
+            {id: 3, title: "Lomba Cerdas Cermat", color: "#ffb347"},
+            {id: 4, title: "Kelas Bersama", color: "#ff6b35"},
+            {id: 5, title: "Hari Sumpah Pemuda", color: "#ff9e4d"},
+            {id: 6, title: "Persiapan Ujian", color: "#ffb347"}
+        ];
+        
+        let classSchedule = [
+            {day: "Senin", jam1: "PPKN", jam2: "Biologi", jam3: "Matematika"},
+            {day: "Selasa", jam1: "Biologi", jam2: "Bahasa Inggris", jam3: "Sejarah"},
+            {day: "Rabu", jam1: "Fisika", jam2: "Matematika", jam3: "PJOK"},
+            {day: "Kamis", jam1: "Bahasa Indonesia", jam2: "Biologi", jam3: "Agama"},
+            {day: "Jumat", jam1: "Kimia", jam2: "Prakarya", jam3: "BK"}
+        ];
+        
+        let classMembers = [
+            {name: "Daffa Danuartha", absen: 1, role: "Ketua Kelas"},
+            {name: "Gladies Nadiva R.", absen: 2, role: "Wakil Ketua"},
+            {name: "Citra Dewi", absen: 3, role: "Sekretaris"},
+            {name: "Marsya Alisya", absen: 4, role: "Bendahara"},
+            {name: "Mirza 'Afiif Fikri", absen: 5, role: "Seksi Kebersihan"},
+            {name: "Ahmad Farel D.", absen: 6, role: "Seksi Keamanan"},
+            {name: "Jingga Indi G.", absen: 7, role: "Seksi Literasi"}
+        ];
+
+        // Initialize admin user if not exists
+        if (users.length === 0) {
+            users.push({
+                id: 1,
+                fullName: "Admin SENINE",
+                absen: 0,
+                email: "admin@senine.com",
+                password: "admin123",
+                isAdmin: true,
+                isVerified: true,
+                profileComplete: true,
+                birthPlace: "Jakarta",
+                birthDate: "2000-01-01",
+                registeredDate: new Date().toISOString()
+            });
+            localStorage.setItem('senine_users', JSON.stringify(users));
+        }
+
+        // DOM Elements
+        const authModal = document.getElementById('authModal');
+        const loginBtnHeader = document.getElementById('loginBtnHeader');
+        const closeAuthModal = document.getElementById('closeAuthModal');
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const loginMessage = document.getElementById('loginMessage');
+        const registerMessage = document.getElementById('registerMessage');
+        const logo = document.getElementById('logo');
+        const aboutModal = document.getElementById('aboutModal');
+        const closeAboutModal = document.getElementById('closeAboutModal');
+        const navItems = document.querySelectorAll('.nav-item');
+        const pageContents = document.querySelectorAll('.page-content');
+        const quickActionButtons = document.querySelectorAll('.quick-actions button');
+        const profileForm = document.getElementById('profileForm');
+        const sendVerificationBtn = document.getElementById('sendVerificationBtn');
+        const profileAvatar = document.getElementById('profileAvatar');
+        const profileName = document.getElementById('profileName');
+        const profileEmail = document.getElementById('profileEmail');
+        const profileBadge = document.getElementById('profileBadge');
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check login status
+            if (currentUser) {
+                updateLoginStatus();
+                loadHomePage();
+            } else {
+                loginBtnHeader.textContent = 'Login';
+            }
+            
+            // Load default page
+            loadHomePage();
+            loadSchedule();
+            loadGallery();
+            loadMembers();
+            
+            // Setup event listeners
+            setupEventListeners();
+        });
+
+        // Setup all event listeners
+        function setupEventListeners() {
+            // Logo click - show about modal
+            logo.addEventListener('click', () => {
+                aboutModal.classList.add('active');
+            });
+            
+            // Login button click
+            loginBtnHeader.addEventListener('click', () => {
+                if (currentUser) {
+                    // Logout
+                    handleLogout();
+                } else {
+                    // Show login modal
+                    authModal.classList.add('active');
+                    loginTab.click();
+                }
+            });
+            
+            // Close modals
+            closeAuthModal.addEventListener('click', () => {
+                authModal.classList.remove('active');
+            });
+            
+            closeAboutModal.addEventListener('click', () => {
+                aboutModal.classList.remove('active');
+            });
+            
+            // Close modals when clicking outside
+            authModal.addEventListener('click', (e) => {
+                if (e.target === authModal) {
+                    authModal.classList.remove('active');
+                }
+            });
+            
+            aboutModal.addEventListener('click', (e) => {
+                if (e.target === aboutModal) {
+                    aboutModal.classList.remove('active');
+                }
+            });
+            
+            // Auth tabs
+            loginTab.addEventListener('click', () => {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+                loginMessage.style.display = 'none';
+                registerMessage.style.display = 'none';
+            });
+
+            registerTab.addEventListener('click', () => {
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                registerForm.classList.add('active');
+                loginForm.classList.remove('active');
+                loginMessage.style.display = 'none';
+                registerMessage.style.display = 'none';
+            });
+            
+            // Auth forms
+            loginForm.addEventListener('submit', handleLogin);
+            registerForm.addEventListener('submit', handleRegister);
+            
+            // Bottom navigation
+            navItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = item.getAttribute('data-page');
+                    
+                    // Update active nav item
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    item.classList.add('active');
+                    
+                    // Show selected page
+                    showPage(page);
+                });
+            });
+            
+            // Quick action buttons
+            quickActionButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const page = button.getAttribute('data-page');
+                    
+                    // Update active nav item
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+                    
+                    // Show selected page
+                    showPage(page);
+                });
+            });
+            
+            // Profile form
+            profileForm.addEventListener('submit', handleProfileUpdate);
+            sendVerificationBtn.addEventListener('click', sendVerificationCode);
+        }
+
+        // Show specific page
+        function showPage(pageName) {
+            // Hide all pages
+            pageContents.forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            // Show selected page
+            document.getElementById(`${pageName}Page`).style.display = 'block';
+            
+            // Load page content if needed
+            if (pageName === 'home') loadHomePage();
+            if (pageName === 'profile') loadProfilePage();
+            if (pageName === 'schedule') loadSchedule();
+            if (pageName === 'gallery') loadGallery();
+            if (pageName === 'members') loadMembers();
+        }
+
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Find user
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (!user) {
+                showMessage(loginMessage, "Email atau password salah", "error");
+                return;
+            }
+            
+            if (!user.isVerified) {
+                showMessage(loginMessage, "Akun Anda belum diverifikasi oleh admin", "error");
+                return;
+            }
+            
+            // Set current user
+            currentUser = user;
+            localStorage.setItem('senine_currentUser', JSON.stringify(currentUser));
+            
+            // Update UI
+            updateLoginStatus();
+            
+            // Close modal
+            authModal.classList.remove('active');
+            
+            // Show success message
+            showToast("Login berhasil!");
+            
+            // Show profile page
+            document.querySelector('.nav-item[data-page="profile"]').click();
+        }
+
+        // Handle registration
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('registerFullName').value;
+            const absen = parseInt(document.getElementById('registerAbsen').value);
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            // Validation
+            if (password !== confirmPassword) {
+                showMessage(registerMessage, "Password tidak cocok", "error");
+                return;
+            }
+            
+            if (password.length < 6) {
+                showMessage(registerMessage, "Password minimal 6 karakter", "error");
+                return;
+            }
+            
+            // Check if email already exists
+            if (users.some(u => u.email === email)) {
+                showMessage(registerMessage, "Email sudah terdaftar", "error");
+                return;
+            }
+            
+            // Check if absen already exists
+            if (users.some(u => u.absen === absen && u.absen !== 0)) {
+                showMessage(registerMessage, "Nomor absen sudah terdaftar", "error");
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 2,
+                fullName,
+                absen,
+                email,
+                password,
+                isAdmin: false,
+                isVerified: false, // Admin must verify first
+                profileComplete: false,
+                registeredDate: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('senine_users', JSON.stringify(users));
+            
+            showMessage(registerMessage, "Pendaftaran berhasil! Menunggu konfirmasi admin.", "success");
+            
+            // Reset form
+            registerForm.reset();
+            
+            // Switch to login tab after 2 seconds
+            setTimeout(() => {
+                loginTab.click();
+            }, 2000);
+        }
+
+        // Handle logout
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('senine_currentUser');
+            
+            // Update UI
+            updateLoginStatus();
+            
+            // Show home page
+            document.querySelector('.nav-item[data-page="home"]').click();
+            
+            // Show toast
+            showToast("Anda telah logout");
+        }
+
+        // Update login status in UI
+        function updateLoginStatus() {
+            if (currentUser) {
+                loginBtnHeader.textContent = 'Logout';
+                loadProfilePage();
+            } else {
+                loginBtnHeader.textContent = 'Login';
+                profileName.textContent = '-';
+                profileEmail.textContent = '-';
+                profileBadge.textContent = 'Belum Login';
+                profileBadge.style.backgroundColor = 'rgba(255, 255, 255, 0.2)';
+            }
+        }
+
+        // Load home page data
+        function loadHomePage() {
+            // Update stats
+            document.getElementById('totalMembers').textContent = classMembers.length + users.filter(u => u.isVerified && u.profileComplete).length;
+            
+            // Get today's schedule count
+            const today = new Date().getDay();
+            const todayIndex = today === 0 ? 6 : today - 1; // Convert to 0-6, Monday=0
+            const todaySchedule = todayIndex < classSchedule.length ? 3 : 0; // 3 classes per day
+            document.getElementById('todaySchedule').textContent = todaySchedule;
+            
+            document.getElementById('galleryCount').textContent = galleryItems.length;
+        }
+
+        // Load profile page
+        function loadProfilePage() {
+            if (currentUser) {
+                // Update profile header
+                profileAvatar.textContent = currentUser.fullName ? currentUser.fullName.charAt(0).toUpperCase() : 'U';
+                profileName.textContent = currentUser.fullName || '-';
+                profileEmail.textContent = currentUser.email || '-';
+                
+                // Update badge
+                if (currentUser.isVerified && currentUser.profileComplete) {
+                    profileBadge.textContent = 'Terverifikasi';
+                    profileBadge.style.backgroundColor = 'rgba(46, 213, 115, 0.2)';
+                } else if (currentUser.isVerified) {
+                    profileBadge.textContent = 'Perlu Lengkapi Data';
+                    profileBadge.style.backgroundColor = 'rgba(255, 167, 2, 0.2)';
+                } else {
+                    profileBadge.textContent = 'Belum Diverifikasi';
+                    profileBadge.style.backgroundColor = 'rgba(255, 71, 87, 0.2)';
+                }
+                
+                // Fill form with user data
+                document.getElementById('profileFullName').value = currentUser.fullName || '';
+                document.getElementById('profileBirthplace').value = currentUser.birthPlace || '';
+                document.getElementById('profileBirthdate').value = currentUser.birthDate || '';
+                document.getElementById('profileEmailInput').value = currentUser.email || '';
+            }
+        }
+
+        // Handle profile update
+        function handleProfileUpdate(e) {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                showToast("Silakan login terlebih dahulu");
+                authModal.classList.add('active');
+                return;
+            }
+            
+            const fullName = document.getElementById('profileFullName').value;
+            const birthPlace = document.getElementById('profileBirthplace').value;
+            const birthDate = document.getElementById('profileBirthdate').value;
+            const email = document.getElementById('profileEmailInput').value;
+            const verificationCode = document.getElementById('verificationCode').value;
+            
+            // Check verification code if email changed
+            if (email !== currentUser.email) {
+                if (verificationCodes[currentUser.id] !== verificationCode) {
+                    showToast("Kode verifikasi tidak valid", "error");
+                    return;
+                }
+            }
+            
+            // Update user data
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex].fullName = fullName;
+                users[userIndex].birthPlace = birthPlace;
+                users[userIndex].birthDate = birthDate;
+                users[userIndex].email = email;
+                users[userIndex].profileComplete = true;
+                
+                localStorage.setItem('senine_users', JSON.stringify(users));
+                
+                // Update current user
+                currentUser = users[userIndex];
+                localStorage.setItem('senine_currentUser', JSON.stringify(currentUser));
+                
+                // Update UI
+                loadProfilePage();
+                
+                // Clear verification code
+                delete verificationCodes[currentUser.id];
+                localStorage.setItem('senine_verificationCodes', JSON.stringify(verificationCodes));
+                document.getElementById('verificationCode').value = '';
+                
+                // Show success
+                showToast("Profil berhasil diperbarui!");
+            }
+        }
+
+        // Send verification code
+        function sendVerificationCode() {
+            const email = document.getElementById('profileEmailInput').value;
+            
+            if (!email) {
+                showToast("Masukkan email terlebih dahulu", "error");
+                return;
+            }
+            
+            // Generate random 6-digit code
+            const code = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            // Save code
+            verificationCodes[currentUser.id] = code;
+            localStorage.setItem('senine_verificationCodes', JSON.stringify(verificationCodes));
+            
+            // In a real app, you would send this code via email
+            // For simulation, we'll show it in an alert
+            alert(`Kode verifikasi: ${code}\n\nSimpan kode ini untuk verifikasi email.`);
+            
+            showToast("Kode verifikasi telah dibuat");
+        }
+
+        // Load schedule
+        function loadSchedule() {
+            const scheduleTable = document.getElementById('scheduleTable');
+            scheduleTable.innerHTML = '';
+            
+            classSchedule.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${item.day}</strong></td>
+                    <td><span class="subject-badge">${item.jam1}</span></td>
+                    <td><span class="subject-badge">${item.jam2}</span></td>
+                    <td><span class="subject-badge">${item.jam3}</span></td>
+                `;
+                scheduleTable.appendChild(row);
+            });
+        }
+
+        // Load gallery
+        function loadGallery() {
+            const galleryGrid = document.getElementById('galleryGrid');
+            galleryGrid.innerHTML = '';
+            
+            galleryItems.forEach(item => {
+                const galleryItem = document.createElement('div');
+                galleryItem.className = 'gallery-item';
+                galleryItem.innerHTML = `
+                    <div class="gallery-image" style="background-color: ${item.color};"></div>
+                    <div class="gallery-title">${item.title}</div>
+                `;
+                galleryGrid.appendChild(galleryItem);
+            });
+        }
+
+        // Load members
+        function loadMembers() {
+            const membersList = document.getElementById('membersList');
+            membersList.innerHTML = '';
+            
+            // Combine default members with verified users
+            const allMembers = [...classMembers];
+            
+            // Add verified users
+            users.forEach(user => {
+                if (user.isVerified && user.profileComplete && user.absen > 0 && !user.isAdmin) {
+                    const existingIndex = allMembers.findIndex(m => m.absen === user.absen);
+                    if (existingIndex === -1) {
+                        allMembers.push({
+                            name: user.fullName,
+                            absen: user.absen,
+                            role: "Anggota"
+                        });
+                    }
+                }
+            });
+            
+            // Sort by absen
+            allMembers.sort((a, b) => a.absen - b.absen);
+            
+            // Display members
+            allMembers.forEach(member => {
+                const memberCard = document.createElement('div');
+                memberCard.className = 'member-card';
+                memberCard.innerHTML = `
+                    <div class="member-avatar">${member.absen}</div>
+                    <div class="member-info">
+                        <h4>${member.name}</h4>
+                        <p>No. Absen: ${member.absen}</p>
+                        <span class="member-role">${member.role}</span>
+                    </div>
+                `;
+                membersList.appendChild(memberCard);
+            });
+        }
+
+        // Show message in form
+        function showMessage(element, text, type) {
+            element.textContent = text;
+            element.className = `message ${type}`;
+            element.style.display = 'block';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        // Show toast notification
+        function showToast(message, type = "success") {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background-color: ${type === 'error' ? 'var(--danger-color)' : 'var(--success-color)'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 12px;
+                z-index: 10000;
+                font-weight: 500;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                animation: slideDown 0.3s ease;
+            `;
+            
+            // Add animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideDown {
+                    from { top: 60px; opacity: 0; }
+                    to { top: 80px; opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Add to DOM
+            document.body.appendChild(toast);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideUp 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
